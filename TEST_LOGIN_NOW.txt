@@ -1,0 +1,71 @@
+==========================================
+  TEST LOGIN WITH DEBUG LOGGING
+==========================================
+
+STEP 1: RESTART EVERYTHING
+---------------------------
+1. Stop ng serve (Ctrl+C)
+2. Stop backend (Ctrl+C)
+
+3. Start backend first:
+   cd backend
+   node server.js
+   
+   WAIT for: "Server running on port 3002"
+
+4. Start frontend:
+   ng serve
+   
+   WAIT for: "Compiled successfully"
+
+STEP 2: OPEN BROWSER
+--------------------
+1. Open Chrome/Edge in INCOGNITO (Ctrl+Shift+N)
+2. Press F12 to open DevTools
+3. Go to Console tab
+4. Go to http://localhost:4200
+
+STEP 3: TRY LOGIN
+-----------------
+1. Click login or go to /auth/login
+2. Enter: branber0@gmail.com
+3. Enter password: password123
+4. Click "Sign In"
+
+STEP 4: WATCH CONSOLE
+---------------------
+You should see these messages:
+
+[Auth Effect] Login attempt for: branber0@gmail.com
+[Auth Effect] Login response: {user: {...}, token: "..."}
+[Auth Effect] Dispatching loginSuccess
+[Auth Effect] Login successful for: branber0@gmail.com Role: customer
+[Auth Effect] Navigating to /customer/dashboard
+
+STEP 5: WHAT TO CHECK
+---------------------
+If you DON'T see these messages:
+
+A) No messages at all?
+   → Backend not running or not responding
+   → Check backend terminal for errors
+   → Check Network tab for failed requests
+
+B) See "Login attempt" but no "Login response"?
+   → API call hanging or failing
+   → Check Network tab
+   → Check backend terminal
+
+C) See messages but still stuck on "Signing in..."?
+   → Reducer not updating
+   → Redux DevTools issue
+   → Take screenshot of console
+
+TELL ME:
+--------
+1. What messages do you see in console?
+2. Does it navigate to dashboard?
+3. Any errors in console (red text)?
+4. Network tab: Is /api/auth/login green (200) or red?
+
+==========================================

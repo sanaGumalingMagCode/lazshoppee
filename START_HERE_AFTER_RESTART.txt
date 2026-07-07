@@ -1,0 +1,198 @@
+╔══════════════════════════════════════════════════════════════╗
+║                                                              ║
+║          LAZSHOPPEE - AFTER LAPTOP RESTART                   ║
+║                                                              ║
+║              READ THIS EVERY TIME YOU START!                 ║
+║                                                              ║
+╚══════════════════════════════════════════════════════════════╝
+
+
+🚨 THE PROBLEM:
+
+When you turn off and restart your laptop:
+  × MongoDB stops
+  × Backend server stops
+  × Frontend server stops
+  × Database might lose data
+
+This causes ERRORS like:
+  × 504 Gateway Timeout
+  × Products not loading
+  × 404 image errors
+  × Can't login
+
+
+✅ THE SOLUTION:
+
+DOUBLE-CLICK THIS FILE:
+
+    ┌─────────────────────────────────┐
+    │  startup-after-restart.bat      │
+    └─────────────────────────────────┘
+
+That's it! This ONE file does everything:
+  ✓ Starts MongoDB
+  ✓ Checks database
+  ✓ Seeds data if needed
+  ✓ Fixes product images
+  ✓ Starts backend server
+  ✓ Starts frontend server
+  ✓ Opens browser automatically
+
+
+⏱️ TIME: 30-60 seconds
+
+
+═══════════════════════════════════════════════════════════════
+
+🎯 STEP-BY-STEP:
+
+1. Turn on your laptop
+2. Open File Explorer
+3. Go to: c:\e-commerce
+4. Double-click: startup-after-restart.bat
+5. Wait for browser to open
+6. Press Ctrl+Shift+R in browser
+7. Done! Everything works!
+
+═══════════════════════════════════════════════════════════════
+
+📋 WHAT YOU'LL SEE:
+
+The script will open TWO colored terminal windows:
+
+  🟢 GREEN window = Backend Server (Port 3002)
+  🔵 BLUE window  = Frontend Server (Port 4200)
+
+IMPORTANT: Keep BOTH windows open while using the app!
+
+
+═══════════════════════════════════════════════════════════════
+
+🔐 LOGIN CREDENTIALS:
+
+After startup, login with:
+
+  Customer Account:
+    Email:    branber0@gmail.com
+    Password: password123
+
+  Store Owner Account:
+    Email:    branber23@gmail.com
+    Password: password123
+
+  Admin Account:
+    Email:    admin@lazshoppee.com
+    Password: admin123
+
+
+═══════════════════════════════════════════════════════════════
+
+❓ TROUBLESHOOTING:
+
+Problem: "MongoDB not running"
+Fix:     Run as Administrator: net start MongoDB
+
+Problem: "Port already in use"
+Fix:     taskkill /F /IM node.exe
+         Then run startup script again
+
+Problem: Browser shows errors
+Fix:     Press Ctrl+Shift+R (hard refresh)
+
+Problem: Products not loading
+Fix:     cd backend && node seed-database.js
+         Then restart servers
+
+Problem: Still having issues
+Fix:     Run: diagnose-startup.bat
+         This will tell you exactly what's wrong
+
+
+═══════════════════════════════════════════════════════════════
+
+📁 USEFUL FILES:
+
+  startup-after-restart.bat   ← Start this EVERY TIME!
+  diagnose-startup.bat        ← Check what's wrong
+  fix-everything-now.bat      ← Fix all issues at once
+  STARTUP-AFTER-RESTART.md    ← Detailed documentation
+
+
+═══════════════════════════════════════════════════════════════
+
+⚡ QUICK REFERENCE:
+
+Start everything:
+  → startup-after-restart.bat
+
+Check what's wrong:
+  → diagnose-startup.bat
+
+Fix database:
+  → cd backend
+  → node seed-database.js
+
+Fix images:
+  → cd backend
+  → node fix-product-images.js
+
+Stop everything:
+  → Close both colored terminal windows
+
+
+═══════════════════════════════════════════════════════════════
+
+💡 PRO TIPS:
+
+1. CREATE A DESKTOP SHORTCUT:
+   - Right-click startup-after-restart.bat
+   - Send to → Desktop (create shortcut)
+   - Now you can double-click from desktop!
+
+2. BOOKMARK THE APP:
+   - http://localhost:4200
+   - Bookmark it in your browser
+
+3. KEEP TERMINALS OPEN:
+   - Don't close the green and blue windows
+   - Minimize them instead
+
+4. HARD REFRESH HABIT:
+   - After starting, always press Ctrl+Shift+R
+   - This clears browser cache
+
+
+═══════════════════════════════════════════════════════════════
+
+✅ SUCCESS CHECKLIST:
+
+After running startup script, you should have:
+
+  ✓ Two terminal windows open (green and blue)
+  ✓ Browser opens to http://localhost:4200
+  ✓ Products page loads correctly
+  ✓ Can login as customer
+  ✓ Can send messages to store
+  ✓ No errors in browser console (F12)
+
+
+═══════════════════════════════════════════════════════════════
+
+🎯 REMEMBER:
+
+EVERY TIME you restart your laptop:
+
+  1. Double-click: startup-after-restart.bat
+  2. Wait 30-60 seconds
+  3. Press Ctrl+Shift+R in browser
+  4. Start working!
+
+
+═══════════════════════════════════════════════════════════════
+
+                       THAT'S IT!
+
+            Save this file for quick reference
+
+═══════════════════════════════════════════════════════════════

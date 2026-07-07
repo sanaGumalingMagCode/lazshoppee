@@ -1,0 +1,506 @@
+<div class="store-owner-dashboard">
+  <div class="dashboard-header">
+    <h1>Store Owner Dashboard</h1>
+  </div>
+
+  <!-- Alert Message -->
+  <div *ngIf="message" class="alert" [class.alert-error]="message.includes('Error')">
+    {{ message }}
+  </div>
+
+  <!-- Tab Navigation -->
+  <div class="tab-navigation">
+    <button 
+      class="tab-btn" 
+      [class.active]="activeTab === 'overview'"
+      (click)="activeTab = 'overview'">
+      <span class="material-icons">dashboard</span>
+      Overview
+    </button>
+    <button 
+      class="tab-btn" 
+      [class.active]="activeTab === 'store'"
+      (click)="activeTab = 'store'">
+      <span class="material-icons">store</span>
+      My Store
+    </button>
+    <button 
+      class="tab-btn" 
+      [class.active]="activeTab === 'products'"
+      (click)="activeTab = 'products'"
+      [disabled]="!hasStore">
+      <span class="material-icons">inventory_2</span>
+      Products
+    </button>
+    <button 
+      class="tab-btn" 
+      [class.active]="activeTab === 'messages'"
+      (click)="activeTab = 'messages'">
+      <span class="material-icons">message</span>
+      Messages
+      <span *ngIf="unreadCount > 0" class="badge-count">{{ unreadCount }}</span>
+    </button>
+  </div>
+
+  <!-- Overview Tab -->
+  <div *ngIf="activeTab === 'overview'" class="tab-content">
+    <div *ngIf="!hasStore" class="welcome-card">
+      <span class="material-icons">store</span>
+      <h2>Welcome to Store Owner Dashboard</h2>
+      <p>Create your store to start selling products on Lazshoppee</p>
+      <button class="btn btn-primary" (click)="openStoreForm()">
+        <span class="material-icons">add</span>
+        Create Store
+      </button>
+    </div>
+
+    <div *ngIf="hasStore" class="stats-grid">
+      <div class="stat-card">
+        <span class="material-icons">store</span>
+        <div class="stat-info">
+          <h3>{{ stats?.storeStatus | titlecase }}</h3>
+          <p>Store Status</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <span class="material-icons">inventory_2</span>
+        <div class="stat-info">
+          <h3>{{ stats?.totalProducts || 0 }}</h3>
+          <p>Total Products</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <span class="material-icons">check_circle</span>
+        <div class="stat-info">
+          <h3>{{ stats?.activeProducts || 0 }}</h3>
+          <p>Active Products</p>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="hasStore && store" class="store-overview">
+      <h2>Store Information</h2>
+      <div class="store-card">
+        <div class="store-header">
+          <h3>{{ store.name }}</h3>
+          <span class="badge" [ngClass]="getStatusBadgeClass(store.status)">
+            {{ store.status | titlecase }}
+          </span>
+        </div>
+        <p>{{ store.description }}</p>
+        <div class="store-details">
+          <div class="detail-item">
+            <span class="material-icons">location_on</span>
+            <span>{{ store.location.address }}</span>
+          </div>
+          <div class="detail-item" *ngIf="store.contactEmail">
+            <span class="material-icons">email</span>
+            <span>{{ store.contactEmail }}</span>
+          </div>
+          <div class="detail-item" *ngIf="store.contactPhone">
+            <span class="material-icons">phone</span>
+            <span>{{ store.contactPhone }}</span>
+          </div>
+        </div>
+        <button class="btn btn-secondary" (click)="openStoreForm()">
+          <span class="material-icons">edit</span>
+          Edit Store
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Store Tab -->
+  <div *ngIf="activeTab === 'store'" class="tab-content">
+    <div class="tab-header">
+      <h2>Store Management</h2>
+      <button *ngIf="hasStore" class="btn btn-secondary" (click)="openStoreForm()">
+        <span class="material-icons">edit</span>
+        Edit Store
+      </button>
+      <button *ngIf="!hasStore" class="btn btn-primary" (click)="openStoreForm()">
+        <span class="material-icons">add</span>
+        Create Store
+      </button>
+    </div>
+
+    <div *ngIf="!hasStore" class="empty-state">
+      <span class="material-icons">store</span>
+      <p>You haven't created a store yet</p>
+    </div>
+
+    <div *ngIf="hasStore && store" class="store-details-full">
+      <div class="info-section">
+        <h3>Basic Information</h3>
+        <div class="info-grid">
+          <div class="info-item">
+            <label>Store Name</label>
+            <p>{{ store.name }}</p>
+          </div>
+          <div class="info-item">
+            <label>Description</label>
+            <p>{{ store.description }}</p>
+          </div>
+          <div class="info-item">
+            <label>Status</label>
+            <p>
+              <span class="badge" [ngClass]="getStatusBadgeClass(store.status)">
+                {{ store.status | titlecase }}
+              </span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-section">
+        <h3>Contact Information</h3>
+        <div class="info-grid">
+          <div class="info-item">
+            <label>Email</label>
+            <p>{{ store.contactEmail || 'Not provided' }}</p>
+          </div>
+          <div class="info-item">
+            <label>Phone</label>
+            <p>{{ store.contactPhone || 'Not provided' }}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-section">
+        <h3>Location</h3>
+        <p>{{ store.location.address }}</p>
+        <p class="coordinates">
+          Coordinates: {{ store.location.latitude }}, {{ store.location.longitude }}
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Products Tab -->
+  <div *ngIf="activeTab === 'products'" class="tab-content">
+    <div class="tab-header">
+      <h2>Product Management</h2>
+      <button 
+        class="btn btn-primary" 
+        (click)="openProductForm()"
+        [disabled]="store?.status !== 'approved'">
+        <span class="material-icons">add</span>
+        Add Product
+      </button>
+    </div>
+
+    <div *ngIf="store?.status !== 'approved'" class="alert alert-error">
+      Your store must be approved by admin before you can add products.
+    </div>
+
+    <div class="table-container">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Image</th>
+            <th>Product Name</th>
+            <th>Price</th>
+            <th>Stock</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let product of products">
+            <td>
+              <img [src]="'assets/images/' + product.imageURL" [alt]="product.name" class="product-thumbnail">
+            </td>
+            <td>
+              <div class="product-info">
+                <strong>{{ product.name }}</strong>
+                <small *ngIf="product.description">{{ product.description }}</small>
+              </div>
+            </td>
+            <td>₱{{ product.price }}</td>
+            <td>{{ product.stock || 0 }}</td>
+            <td>
+              <span class="badge" [ngClass]="product.isActive ? 'badge-success' : 'badge-secondary'">
+                {{ product.isActive ? 'Active' : 'Inactive' }}
+              </span>
+            </td>
+            <td>
+              <div class="action-buttons">
+                <button class="btn btn-sm btn-secondary" (click)="openProductForm(product)">
+                  <span class="material-icons">edit</span>
+                </button>
+                <button class="btn btn-sm btn-danger" (click)="deleteProduct(product._id!)">
+                  <span class="material-icons">delete</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="products.length === 0">
+            <td colspan="6" class="text-center">No products yet</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Messages Tab -->
+  <div *ngIf="activeTab === 'messages'" class="tab-content">
+    <div class="tab-header">
+      <h2>Customer Messages</h2>
+    </div>
+
+    <div *ngIf="messages.length === 0" class="empty-state">
+      <span class="material-icons">inbox</span>
+      <p>No messages from customers yet</p>
+    </div>
+
+    <div *ngIf="messages.length > 0" class="messages-container">
+      <div class="messages-list">
+        <div 
+          *ngFor="let msg of messages" 
+          class="message-item"
+          [class.unread]="!msg.isRead"
+          (click)="viewMessage(msg)">
+          <div class="message-header">
+            <div class="message-from">
+              <span class="material-icons">person</span>
+              <strong>{{ msg.sender.firstName }} {{ msg.sender.lastName }}</strong>
+            </div>
+            <span class="message-date">{{ msg.createdAt | date:'short' }}</span>
+          </div>
+          <div class="message-subject">
+            <span *ngIf="!msg.isRead" class="unread-dot"></span>
+            {{ msg.subject }}
+          </div>
+          <div class="message-preview">{{ msg.message | slice:0:100 }}...</div>
+          <div class="message-store">
+            <span class="material-icons">store</span>
+            {{ msg.store.name }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Store Form Modal -->
+  <div *ngIf="showStoreForm" class="modal-overlay" (click)="closeStoreForm()">
+    <div class="modal-content modal-large" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ store ? 'Edit' : 'Create' }} Store</h2>
+        <button class="close-btn" (click)="closeStoreForm()">
+          <span class="material-icons">close</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Store Name *</label>
+          <input 
+            type="text" 
+            class="form-control"
+            [(ngModel)]="storeForm.name"
+            placeholder="Enter store name">
+        </div>
+        <div class="form-group">
+          <label>Description *</label>
+          <textarea 
+            class="form-control"
+            [(ngModel)]="storeForm.description"
+            placeholder="Describe your store"
+            rows="3"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Contact Email</label>
+            <input 
+              type="email" 
+              class="form-control"
+              [(ngModel)]="storeForm.contactEmail"
+              placeholder="store@example.com">
+          </div>
+          <div class="form-group">
+            <label>Contact Phone</label>
+            <input 
+              type="tel" 
+              class="form-control"
+              [(ngModel)]="storeForm.contactPhone"
+              placeholder="+63 XXX XXX XXXX">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Store Address *</label>
+          <input 
+            type="text" 
+            class="form-control"
+            [(ngModel)]="storeForm.location.address"
+            placeholder="Enter full address">
+        </div>
+        <div class="form-group">
+          <label>Location (Click or drag marker on map)</label>
+          <div id="store-map"></div>
+          <small class="form-hint">
+            Latitude: {{ storeForm.location.latitude | number:'1.6-6' }}, 
+            Longitude: {{ storeForm.location.longitude | number:'1.6-6' }}
+          </small>
+          <small class="form-hint">
+            Tip: Use scroll wheel to zoom, drag map to pan, drag marker to set exact location
+          </small>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="closeStoreForm()">Cancel</button>
+        <button class="btn btn-primary" (click)="saveStore()">
+          {{ store ? 'Update' : 'Create' }} Store
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Form Modal -->
+  <div *ngIf="showProductForm" class="modal-overlay" (click)="closeProductForm()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ editingProductId ? 'Edit' : 'Add' }} Product</h2>
+        <button class="close-btn" (click)="closeProductForm()">
+          <span class="material-icons">close</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Product Name *</label>
+          <input 
+            type="text" 
+            class="form-control"
+            [(ngModel)]="productForm.name"
+            placeholder="Enter product name">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Price *</label>
+            <input 
+              type="number" 
+              class="form-control"
+              [(ngModel)]="productForm.price"
+              placeholder="0.00"
+              step="0.01">
+          </div>
+          <div class="form-group">
+            <label>Stock</label>
+            <input 
+              type="number" 
+              class="form-control"
+              [(ngModel)]="productForm.stock"
+              placeholder="0">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Image Filename * (e.g., Product_01.jpg)</label>
+          <input 
+            type="text" 
+            class="form-control"
+            [(ngModel)]="productForm.imageURL"
+            placeholder="Product_XX.jpg">
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea 
+            class="form-control"
+            [(ngModel)]="productForm.description"
+            placeholder="Enter product description"
+            rows="4"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="closeProductForm()">Cancel</button>
+        <button class="btn btn-primary" (click)="saveProduct()">
+          {{ editingProductId ? 'Update' : 'Create' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Message Detail Modal -->
+  <div *ngIf="showMessageDetail && selectedMessage" class="modal-overlay" (click)="closeMessageDetail()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Message from Customer</h2>
+        <button class="close-btn" (click)="closeMessageDetail()">
+          <span class="material-icons">close</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="message-detail">
+          <div class="detail-row">
+            <label>From:</label>
+            <p>{{ selectedMessage.sender.firstName }} {{ selectedMessage.sender.lastName }} ({{ selectedMessage.sender.email }})</p>
+          </div>
+          <div class="detail-row">
+            <label>Store:</label>
+            <p>{{ selectedMessage.store.name }}</p>
+          </div>
+          <div class="detail-row">
+            <label>Date:</label>
+            <p>{{ selectedMessage.createdAt | date:'medium' }}</p>
+          </div>
+          <div class="detail-row">
+            <label>Subject:</label>
+            <p><strong>{{ selectedMessage.subject }}</strong></p>
+          </div>
+          <div class="detail-row message-content">
+            <label>Message:</label>
+            <p>{{ selectedMessage.message }}</p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="deleteMessage(selectedMessage._id!)">
+          <span class="material-icons">delete</span>
+          Delete
+        </button>
+        <button class="btn btn-primary" (click)="openReplyForm(selectedMessage)">
+          <span class="material-icons">reply</span>
+          Reply to Customer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reply Form Modal -->
+  <div *ngIf="showReplyForm" class="modal-overlay" (click)="closeReplyForm()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Reply to Customer</h2>
+        <button class="close-btn" (click)="closeReplyForm()">
+          <span class="material-icons">close</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Subject *</label>
+          <input 
+            type="text" 
+            class="form-control"
+            [(ngModel)]="replyForm.subject"
+            placeholder="Subject"
+            maxlength="200">
+          <small class="char-count">{{ replyForm.subject.length }}/200</small>
+        </div>
+        <div class="form-group">
+          <label>Message *</label>
+          <textarea 
+            class="form-control"
+            [(ngModel)]="replyForm.message"
+            placeholder="Write your reply..."
+            rows="8"
+            maxlength="2000"></textarea>
+          <small class="char-count">{{ replyForm.message.length }}/2000</small>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="closeReplyForm()">Cancel</button>
+        <button class="btn btn-primary" (click)="sendReply()">
+          <span class="material-icons">send</span>
+          Send Reply
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

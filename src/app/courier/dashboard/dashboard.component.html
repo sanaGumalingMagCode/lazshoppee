@@ -1,0 +1,391 @@
+<div class="courier-dashboard">
+  <div class="dashboard-header">
+    <h2>Courier Dashboard</h2>
+  </div>
+
+  <!-- Alert Message -->
+  <div *ngIf="message" class="alert" [class.alert-error]="message.includes('Error')">
+    {{ message }}
+  </div>
+
+  <!-- Navigation Tabs -->
+  <div class="tabs">
+    <button 
+      class="tab" 
+      [class.active]="activeTab === 'overview'"
+      (click)="activeTab = 'overview'">
+      Overview
+    </button>
+    <button 
+      class="tab" 
+      [class.active]="activeTab === 'my-orders'"
+      (click)="activeTab = 'my-orders'; loadMyOrders()">
+      My Deliveries
+      <span *ngIf="stats" class="badge badge-info">{{ stats.activeDeliveries }}</span>
+    </button>
+    <button 
+      class="tab" 
+      [class.active]="activeTab === 'available'"
+      (click)="activeTab = 'available'; loadAvailableOrders()">
+      Available Orders
+      <span *ngIf="availableOrders.length > 0" class="badge badge-warning">{{ availableOrders.length }}</span>
+    </button>
+  </div>
+
+  <!-- Overview Tab -->
+  <div *ngIf="activeTab === 'overview'" class="tab-content">
+    <div class="stats-grid" *ngIf="stats">
+      <div class="stat-card">
+        <div class="stat-icon">📦</div>
+        <div class="stat-info">
+          <div class="stat-value">{{ stats.totalDeliveries }}</div>
+          <div class="stat-label">Total Deliveries</div>
+        </div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="stat-icon">✅</div>
+        <div class="stat-info">
+          <div class="stat-value">{{ stats.completedDeliveries }}</div>
+          <div class="stat-label">Completed</div>
+        </div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="stat-icon">🚚</div>
+        <div class="stat-info">
+          <div class="stat-value">{{ stats.activeDeliveries }}</div>
+          <div class="stat-label">Active Deliveries</div>
+        </div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="stat-icon">📊</div>
+        <div class="stat-info">
+          <div class="stat-value">{{ stats.successRate }}%</div>
+          <div class="stat-label">Success Rate</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="quick-actions">
+      <h3>Quick Actions</h3>
+      <button class="btn btn-primary" (click)="activeTab = 'available'">
+        View Available Orders
+      </button>
+      <button class="btn btn-secondary" (click)="activeTab = 'my-orders'">
+        View My Deliveries
+      </button>
+    </div>
+  </div>
+
+  <!-- My Orders Tab -->
+  <div *ngIf="activeTab === 'my-orders'" class="tab-content">
+    <h3>My Deliveries</h3>
+    
+    <div *ngIf="loading" class="loading">Loading...</div>
+    
+    <div *ngIf="!loading && myOrders.length === 0" class="empty-state">
+      <p>No deliveries assigned yet</p>
+      <button class="btn btn-primary" (click)="activeTab = 'available'">
+        View Available Orders
+      </button>
+    </div>
+    
+    <div *ngIf="!loading && myOrders.length > 0" class="orders-list">
+      <div *ngFor="let order of myOrders" class="order-card">
+        <div class="order-header">
+          <div>
+            <strong>Order #{{ order._id.substring(order._id.length - 6) }}</strong>
+            <span class="badge" [ngClass]="getStatusBadgeClass(order.deliveryStatus)">
+              {{ getStatusLabel(order.deliveryStatus) }}
+            </span>
+          </div>
+          <div class="order-amount">₱{{ getOrderTotal(order).toFixed(2) }}</div>
+        </div>
+        
+        <div class="order-info">
+          <div class="info-row">
+            <strong>Customer:</strong>
+            {{ order.customer.firstName }} {{ order.customer.lastName }}
+          </div>
+          <div class="info-row">
+            <strong>Phone:</strong>
+            {{ order.customer.phoneNumber || 'N/A' }}
+          </div>
+          <div class="info-row">
+            <strong>Address:</strong>
+            {{ order.shippingAddress.street }}, {{ order.shippingAddress.city }}
+          </div>
+          <div class="info-row">
+            <strong>Items:</strong>
+            {{ order.items.length }} item(s)
+          </div>
+        </div>
+        
+        <div class="order-actions">
+          <button class="btn btn-sm btn-info" (click)="viewOrderDetail(order)">
+            View Details
+          </button>
+          <button class="btn btn-sm btn-primary" (click)="openStatusUpdate(order)"
+                  *ngIf="order.deliveryStatus !== 'delivered'">
+            Update Status
+          </button>
+          <button class="btn btn-sm btn-secondary" (click)="openTrackingUpdate(order)"
+                  *ngIf="order.deliveryStatus !== 'delivered'">
+            Add Location
+          </button>
+          <button class="btn btn-sm btn-success" (click)="openDeliveryProof(order)"
+                  *ngIf="order.deliveryStatus === 'out_for_delivery'">
+            Confirm Delivery
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Available Orders Tab -->
+  <div *ngIf="activeTab === 'available'" class="tab-content">
+    <h3>Available Orders</h3>
+    
+    <div *ngIf="availableOrders.length === 0" class="empty-state">
+      <p>No available orders at the moment</p>
+    </div>
+    
+    <div *ngIf="availableOrders.length > 0" class="orders-list">
+      <div *ngFor="let order of availableOrders" class="order-card">
+        <div class="order-header">
+          <div>
+            <strong>Order #{{ order._id.substring(order._id.length - 6) }}</strong>
+            <span class="badge badge-warning">Available</span>
+          </div>
+          <div class="order-amount">₱{{ getOrderTotal(order).toFixed(2) }}</div>
+        </div>
+        
+        <div class="order-info">
+          <div class="info-row">
+            <strong>Customer:</strong>
+            {{ order.customer.firstName }} {{ order.customer.lastName }}
+          </div>
+          <div class="info-row">
+            <strong>Delivery Address:</strong>
+            {{ order.shippingAddress.street }}, {{ order.shippingAddress.city }}, {{ order.shippingAddress.state }}
+          </div>
+          <div class="info-row">
+            <strong>Items:</strong>
+            {{ order.items.length }} item(s)
+          </div>
+          <div class="info-row">
+            <strong>Order Date:</strong>
+            {{ formatDate(order.createdAt) }}
+          </div>
+        </div>
+        
+        <div class="order-actions">
+          <button class="btn btn-sm btn-info" (click)="viewOrderDetail(order)">
+            View Details
+          </button>
+          <button class="btn btn-sm btn-success" (click)="acceptOrder(order._id)">
+            Accept Order
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Order Detail Modal -->
+<div *ngIf="showOrderDetail && selectedOrder" class="modal-overlay" (click)="closeOrderDetail()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>Order Details</h3>
+      <button class="close-btn" (click)="closeOrderDetail()">&times;</button>
+    </div>
+    
+    <div class="modal-body">
+      <div class="detail-section">
+        <h4>Order Information</h4>
+        <p><strong>Order ID:</strong> {{ selectedOrder._id }}</p>
+        <p><strong>Status:</strong> 
+          <span class="badge" [ngClass]="getStatusBadgeClass(selectedOrder.deliveryStatus)">
+            {{ getStatusLabel(selectedOrder.deliveryStatus) }}
+          </span>
+        </p>
+        <p><strong>Tracking Number:</strong> {{ selectedOrder.trackingNumber || 'Not assigned' }}</p>
+        <p><strong>Created:</strong> {{ formatDate(selectedOrder.createdAt) }}</p>
+        <p><strong>Estimated Delivery:</strong> {{ formatDate(selectedOrder.estimatedDelivery) }}</p>
+      </div>
+      
+      <div class="detail-section">
+        <h4>Customer Information</h4>
+        <p><strong>Name:</strong> {{ selectedOrder.customer.firstName }} {{ selectedOrder.customer.lastName }}</p>
+        <p><strong>Email:</strong> {{ selectedOrder.customer.email }}</p>
+        <p><strong>Phone:</strong> {{ selectedOrder.customer.phoneNumber || 'N/A' }}</p>
+      </div>
+      
+      <div class="detail-section">
+        <h4>Delivery Address</h4>
+        <p>{{ selectedOrder.shippingAddress.street }}</p>
+        <p>{{ selectedOrder.shippingAddress.city }}, {{ selectedOrder.shippingAddress.state }} {{ selectedOrder.shippingAddress.zipCode }}</p>
+        <p>{{ selectedOrder.shippingAddress.country }}</p>
+      </div>
+      
+      <div class="detail-section">
+        <h4>Order Items</h4>
+        <div *ngFor="let item of selectedOrder.items" class="item-row">
+          <span>{{ item.product.name }}</span>
+          <span>Qty: {{ item.quantity }} × ₱{{ item.price.toFixed(2) }}</span>
+          <span>₱{{ (item.quantity * item.price).toFixed(2) }}</span>
+        </div>
+        <div class="total-row">
+          <strong>Total:</strong>
+          <strong>₱{{ getOrderTotal(selectedOrder).toFixed(2) }}</strong>
+        </div>
+      </div>
+      
+      <div class="detail-section" *ngIf="selectedOrder.trackingHistory.length > 0">
+        <h4>Tracking History</h4>
+        <div *ngFor="let update of selectedOrder.trackingHistory" class="tracking-entry">
+          <div class="tracking-status">
+            <span class="badge" [ngClass]="getStatusBadgeClass(update.status)">
+              {{ getStatusLabel(update.status) }}
+            </span>
+          </div>
+          <div class="tracking-details">
+            <p *ngIf="update.location"><strong>Location:</strong> {{ update.location }}</p>
+            <p *ngIf="update.notes">{{ update.notes }}</p>
+            <p class="tracking-time">{{ formatDate(update.timestamp) }}</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="detail-section" *ngIf="selectedOrder.deliveryProof">
+        <h4>Delivery Proof</h4>
+        <p><strong>Received By:</strong> {{ selectedOrder.deliveryProof.receivedBy }}</p>
+        <p *ngIf="selectedOrder.deliveryProof.signature"><strong>Signature:</strong> {{ selectedOrder.deliveryProof.signature }}</p>
+        <p><strong>Delivered:</strong> {{ formatDate(selectedOrder.actualDelivery) }}</p>
+      </div>
+    </div>
+    
+    <div class="modal-footer">
+      <button class="btn btn-secondary" (click)="closeOrderDetail()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Status Update Modal -->
+<div *ngIf="showStatusUpdate && selectedOrder" class="modal-overlay" (click)="closeStatusUpdate()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>Update Delivery Status</h3>
+      <button class="close-btn" (click)="closeStatusUpdate()">&times;</button>
+    </div>
+    
+    <div class="modal-body">
+      <form>
+        <div class="form-group">
+          <label>Delivery Status *</label>
+          <select [(ngModel)]="statusForm.deliveryStatus" name="status" class="form-control" required>
+            <option value="picked_up">Picked Up</option>
+            <option value="in_transit">In Transit</option>
+            <option value="out_for_delivery">Out for Delivery</option>
+            <option value="delivered">Delivered</option>
+            <option value="failed">Failed</option>
+            <option value="returned">Returned</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label>Location</label>
+          <input type="text" [(ngModel)]="statusForm.location" name="location" 
+                 class="form-control" placeholder="Current location">
+        </div>
+        
+        <div class="form-group">
+          <label>Notes</label>
+          <textarea [(ngModel)]="statusForm.notes" name="notes" 
+                    class="form-control" rows="3" placeholder="Additional notes"></textarea>
+        </div>
+        
+        <div class="form-group">
+          <label>Estimated Delivery</label>
+          <input type="datetime-local" [(ngModel)]="statusForm.estimatedDelivery" 
+                 name="estimatedDelivery" class="form-control">
+        </div>
+      </form>
+    </div>
+    
+    <div class="modal-footer">
+      <button class="btn btn-secondary" (click)="closeStatusUpdate()">Cancel</button>
+      <button class="btn btn-primary" (click)="updateStatus()">Update Status</button>
+    </div>
+  </div>
+</div>
+
+<!-- Tracking Update Modal -->
+<div *ngIf="showTrackingUpdate && selectedOrder" class="modal-overlay" (click)="closeTrackingUpdate()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>Add Location Update</h3>
+      <button class="close-btn" (click)="closeTrackingUpdate()">&times;</button>
+    </div>
+    
+    <div class="modal-body">
+      <form>
+        <div class="form-group">
+          <label>Current Location *</label>
+          <input type="text" [(ngModel)]="trackingForm.location" name="location" 
+                 class="form-control" placeholder="e.g., Manila Sorting Center" required>
+        </div>
+        
+        <div class="form-group">
+          <label>Notes</label>
+          <textarea [(ngModel)]="trackingForm.notes" name="notes" 
+                    class="form-control" rows="3" placeholder="Additional notes"></textarea>
+        </div>
+      </form>
+    </div>
+    
+    <div class="modal-footer">
+      <button class="btn btn-secondary" (click)="closeTrackingUpdate()">Cancel</button>
+      <button class="btn btn-primary" (click)="addTrackingUpdate()">Add Update</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delivery Proof Modal -->
+<div *ngIf="showDeliveryProof && selectedOrder" class="modal-overlay" (click)="closeDeliveryProof()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>Confirm Delivery</h3>
+      <button class="close-btn" (click)="closeDeliveryProof()">&times;</button>
+    </div>
+    
+    <div class="modal-body">
+      <form>
+        <div class="form-group">
+          <label>Received By *</label>
+          <input type="text" [(ngModel)]="proofForm.receivedBy" name="receivedBy" 
+                 class="form-control" placeholder="Name of person who received" required>
+        </div>
+        
+        <div class="form-group">
+          <label>Signature</label>
+          <input type="text" [(ngModel)]="proofForm.signature" name="signature" 
+                 class="form-control" placeholder="Signature or confirmation code">
+        </div>
+        
+        <div class="form-group">
+          <label>Notes</label>
+          <textarea [(ngModel)]="proofForm.notes" name="notes" 
+                    class="form-control" rows="3" placeholder="Delivery notes"></textarea>
+        </div>
+      </form>
+    </div>
+    
+    <div class="modal-footer">
+      <button class="btn btn-secondary" (click)="closeDeliveryProof()">Cancel</button>
+      <button class="btn btn-success" (click)="confirmDelivery()">Confirm Delivery</button>
+    </div>
+  </div>
+</div>

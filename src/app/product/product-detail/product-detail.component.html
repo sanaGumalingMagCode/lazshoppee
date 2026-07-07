@@ -1,0 +1,172 @@
+<div class="product-detail-container" *ngIf="product">
+  <!-- Breadcrumb -->
+  <div class="breadcrumb">
+    <a (click)="goBack()">Lazshoppee</a>
+    <mat-icon>chevron_right</mat-icon>
+    <span>{{ product.name }}</span>
+  </div>
+
+  <!-- Main Product Section -->
+  <div class="product-detail-card">
+    <div class="product-detail-grid">
+      <!-- Left: Product Image -->
+      <div class="product-image-section">
+        <div class="main-image-wrapper">
+          <img [src]="'/assets/images/' + selectedImage" [alt]="product.name" class="main-product-image">
+        </div>
+        
+        <!-- Share and Favorite -->
+        <div class="product-actions-bar">
+          <div class="share-section">
+            <span class="action-label">Share:</span>
+            <button mat-icon-button class="social-btn facebook">
+              <mat-icon>facebook</mat-icon>
+            </button>
+            <button mat-icon-button class="social-btn twitter">
+              <mat-icon>chat</mat-icon>
+            </button>
+            <button mat-icon-button class="social-btn pinterest">
+              <mat-icon>push_pin</mat-icon>
+            </button>
+          </div>
+          <div class="favorite-section">
+            <button mat-icon-button class="favorite-btn">
+              <mat-icon>favorite_border</mat-icon>
+            </button>
+            <span class="favorite-text">Favorite (1.7k)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Product Info -->
+      <div class="product-info-section">
+        <!-- Product Title and Badge -->
+        <div class="product-header">
+          <span class="mall-badge">MALL</span>
+          <h1 class="product-title">{{ product.name }}</h1>
+        </div>
+
+        <!-- Rating and Sales -->
+        <div class="product-stats">
+          <div class="rating-section">
+            <span class="rating-score">4.9</span>
+            <div class="stars">
+              <mat-icon *ngFor="let star of [1,2,3,4,5]" class="star-icon">star</mat-icon>
+            </div>
+          </div>
+          <mat-divider [vertical]="true" class="divider"></mat-divider>
+          <div class="sales-section">
+            <span class="sales-count">641</span>
+            <span class="sales-label">Ratings</span>
+          </div>
+          <mat-divider [vertical]="true" class="divider"></mat-divider>
+          <div class="sales-section">
+            <span class="sales-count">1.2k</span>
+            <span class="sales-label">Sold</span>
+          </div>
+          <span class="report-link">Report</span>
+        </div>
+
+        <!-- Price Section -->
+        <div class="price-section">
+          <div class="price-wrapper">
+            <span class="price-symbol">₱</span>
+            <span class="price-amount">{{ product.price | number:'1.0-0' }}</span>
+            <span class="price-decimal">.{{ (product.price % 1).toFixed(2).split('.')[1] }}</span>
+            <span class="after-voucher">After Voucher</span>
+          </div>
+          <div class="voucher-badge">
+            <span class="voucher-text">₱100 OFF</span>
+          </div>
+        </div>
+
+        <!-- Shop Vouchers -->
+        <div class="info-row">
+          <span class="info-label">Shop Vouchers</span>
+          <div class="voucher-list">
+            <span class="voucher-chip">₱100 OFF</span>
+          </div>
+        </div>
+
+        <!-- Shipping Info -->
+        <div class="info-row">
+          <span class="info-label">Shipping</span>
+          <div class="shipping-info">
+            <mat-icon class="shipping-icon">local_shipping</mat-icon>
+            <div class="shipping-details">
+              <div class="shipping-guarantee">
+                Guaranteed to get by 25 Jun
+                <mat-icon class="info-icon">chevron_right</mat-icon>
+              </div>
+              <div class="free-shipping">Free shipping</div>
+              <div class="shipping-note">Get a ₱80 voucher if your order arrives late</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Shopping Guarantee -->
+        <div class="info-row">
+          <span class="info-label">Shopping Guarantee</span>
+          <div class="guarantee-info">
+            <mat-icon class="guarantee-icon">verified_user</mat-icon>
+            <span class="guarantee-text">100% Authentic • Lowest Price Guaranteed • Free & Easy Returns</span>
+            <mat-icon class="info-icon">chevron_right</mat-icon>
+          </div>
+        </div>
+
+        <!-- Quantity Selector -->
+        <div class="info-row">
+          <span class="info-label">Quantity</span>
+          <div class="quantity-selector">
+            <button mat-icon-button class="qty-btn" (click)="decreaseQuantity()" [disabled]="quantity <= 1">
+              <mat-icon>remove</mat-icon>
+            </button>
+            <input type="text" class="qty-input" [(ngModel)]="quantity" readonly>
+            <button mat-icon-button class="qty-btn" (click)="increaseQuantity()">
+              <mat-icon>add</mat-icon>
+            </button>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+          <button 
+            mat-stroked-button 
+            class="add-to-cart-btn"
+            (click)="addToCart()"
+            [disabled]="addingToCart">
+            <mat-icon>shopping_cart</mat-icon>
+            {{ addingToCart ? 'Adding...' : 'Add To Cart' }}
+          </button>
+          <button 
+            mat-raised-button 
+            class="buy-now-btn"
+            (click)="buyNow()"
+            [disabled]="addingToCart">
+            Buy With Voucher<br>
+            <span class="buy-price">₱{{ product.price | number:'1.0-0' }}</span>
+          </button>
+        </div>
+
+        <!-- Message Store Button -->
+        <div class="message-store-section" *ngIf="canMessageStore()">
+          <button 
+            mat-stroked-button 
+            class="message-store-btn"
+            (click)="messageStore()">
+            <mat-icon>message</mat-icon>
+            Message Store
+          </button>
+          <span class="store-name-label" *ngIf="product.store">
+            <mat-icon class="store-icon">store</mat-icon>
+            {{ product.store.name }}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="loading-container" *ngIf="!product">
+  <mat-spinner></mat-spinner>
+</div>

@@ -1,0 +1,550 @@
+<div class="customer-dashboard">
+  <div class="dashboard-header">
+    <h1>My Account</h1>
+  </div>
+
+  <!-- Alert Message -->
+  <div *ngIf="message" class="alert" [class.alert-error]="message.includes('Error')">
+    {{ message }}
+  </div>
+
+  <!-- Tab Navigation -->
+  <div class="tab-navigation">
+    <button 
+      class="tab-btn" 
+      [class.active]="activeTab === 'overview'"
+      (click)="activeTab = 'overview'">
+      <span class="material-icons">dashboard</span>
+      Overview
+    </button>
+    <button 
+      class="tab-btn" 
+      [class.active]="activeTab === 'profile'"
+      (click)="activeTab = 'profile'">
+      <span class="material-icons">person</span>
+      Profile
+    </button>
+    <button 
+      class="tab-btn" 
+      [class.active]="activeTab === 'orders'"
+      (click)="activeTab = 'orders'">
+      <span class="material-icons">shopping_bag</span>
+      Orders
+    </button>
+    <button 
+      class="tab-btn" 
+      [class.active]="activeTab === 'messages'"
+      (click)="activeTab = 'messages'">
+      <span class="material-icons">message</span>
+      Messages
+      <span *ngIf="unreadCount > 0" class="unread-badge">{{unreadCount}}</span>
+    </button>
+  </div>
+
+  <!-- Overview Tab -->
+  <div *ngIf="activeTab === 'overview'" class="tab-content">
+    <div class="stats-grid" *ngIf="stats">
+      <div class="stat-card">
+        <span class="material-icons">shopping_bag</span>
+        <div class="stat-info">
+          <h3>{{ stats.totalOrders }}</h3>
+          <p>Total Orders</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <span class="material-icons">pending</span>
+        <div class="stat-info">
+          <h3>{{ stats.pendingOrders }}</h3>
+          <p>Pending Orders</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <span class="material-icons">check_circle</span>
+        <div class="stat-info">
+          <h3>{{ stats.deliveredOrders }}</h3>
+          <p>Delivered Orders</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="profile-summary" *ngIf="profile">
+      <h2>Profile Summary</h2>
+      <div class="profile-card">
+        <div class="profile-avatar">
+          <span class="material-icons">account_circle</span>
+        </div>
+        <div class="profile-info">
+          <h3>{{ profile.firstName }} {{ profile.lastName }}</h3>
+          <p>{{ profile.email }}</p>
+          <p *ngIf="profile.phoneNumber">{{ profile.phoneNumber }}</p>
+        </div>
+        <button class="btn btn-secondary" (click)="openProfileForm()">
+          <span class="material-icons">edit</span>
+          Edit Profile
+        </button>
+      </div>
+    </div>
+
+    <div class="recent-orders">
+      <h2>Recent Orders</h2>
+      <div *ngIf="orders.length === 0" class="empty-state">
+        <span class="material-icons">shopping_bag</span>
+        <p>No orders yet</p>
+        <button class="btn btn-primary" routerLink="/products">
+          Start Shopping
+        </button>
+      </div>
+      <div *ngIf="orders.length > 0" class="orders-list">
+        <div *ngFor="let order of orders.slice(0, 5)" class="order-card" (click)="viewOrderDetail(order)">
+          <div class="order-header">
+            <span class="order-id">Order #{{ order._id.slice(-8) }}</span>
+            <span class="badge" [ngClass]="getStatusBadgeClass(order.status)">
+              {{ order.status | titlecase }}
+            </span>
+          </div>
+          <p class="order-date">{{ order.createdAt | date: 'medium' }}</p>
+          <p class="order-total">₱{{ order.totalAmount.toFixed(2) }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Tab -->
+  <div *ngIf="activeTab === 'profile'" class="tab-content">
+    <div class="tab-header">
+      <h2>Profile Information</h2>
+      <button class="btn btn-secondary" (click)="openProfileForm()">
+        <span class="material-icons">edit</span>
+        Edit Profile
+      </button>
+    </div>
+
+    <div class="profile-details" *ngIf="profile">
+      <div class="info-section">
+        <h3>Personal Information</h3>
+        <div class="info-grid">
+          <div class="info-item">
+            <label>First Name</label>
+            <p>{{ profile.firstName }}</p>
+          </div>
+          <div class="info-item">
+            <label>Last Name</label>
+            <p>{{ profile.lastName }}</p>
+          </div>
+          <div class="info-item">
+            <label>Email</label>
+            <p>{{ profile.email }}</p>
+          </div>
+          <div class="info-item">
+            <label>Phone Number</label>
+            <p>{{ profile.phoneNumber || 'Not provided' }}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-section" *ngIf="profile.address">
+        <h3>Address Information</h3>
+        <div class="info-grid">
+          <div class="info-item">
+            <label>Street</label>
+            <p>{{ profile.address.street || 'Not provided' }}</p>
+          </div>
+          <div class="info-item">
+            <label>City</label>
+            <p>{{ profile.address.city || 'Not provided' }}</p>
+          </div>
+          <div class="info-item">
+            <label>State</label>
+            <p>{{ profile.address.state || 'Not provided' }}</p>
+          </div>
+          <div class="info-item">
+            <label>Zip Code</label>
+            <p>{{ profile.address.zipCode || 'Not provided' }}</p>
+          </div>
+          <div class="info-item">
+            <label>Country</label>
+            <p>{{ profile.address.country || 'Not provided' }}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="danger-zone">
+        <h3>Danger Zone</h3>
+        <p>Once you delete your account, there is no going back. Please be certain.</p>
+        <button class="btn btn-danger" (click)="deleteAccount()">
+          <span class="material-icons">delete_forever</span>
+          Delete Account
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Orders Tab -->
+  <div *ngIf="activeTab === 'orders'" class="tab-content">
+    <div class="tab-header">
+      <h2>Order History</h2>
+    </div>
+
+    <div *ngIf="orders.length === 0" class="empty-state">
+      <span class="material-icons">shopping_bag</span>
+      <p>No orders yet</p>
+      <button class="btn btn-primary" routerLink="/products">
+        Start Shopping
+      </button>
+    </div>
+
+    <div *ngIf="orders.length > 0" class="table-container">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Order ID</th>
+            <th>Date</th>
+            <th>Items</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let order of orders">
+            <td><strong>#{{ order._id.slice(-8) }}</strong></td>
+            <td>{{ order.createdAt | date: 'short' }}</td>
+            <td>{{ order.items.length }} item(s)</td>
+            <td>₱{{ order.totalAmount.toFixed(2) }}</td>
+            <td>
+              <span class="badge" [ngClass]="getStatusBadgeClass(order.status)">
+                {{ order.status | titlecase }}
+              </span>
+            </td>
+            <td>
+              <div class="action-buttons">
+                <button class="btn btn-sm btn-secondary" (click)="viewOrderDetail(order)">
+                  <span class="material-icons">visibility</span>
+                  View
+                </button>
+                <button 
+                  *ngIf="order.status === 'pending'"
+                  class="btn btn-sm btn-danger" 
+                  (click)="cancelOrder(order._id)">
+                  <span class="material-icons">cancel</span>
+                  Cancel
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Messages Tab -->
+  <div *ngIf="activeTab === 'messages'" class="tab-content">
+    <div class="tab-header">
+      <h2>Messages</h2>
+      <span class="unread-badge" *ngIf="unreadCount > 0">
+        {{unreadCount}} Unread
+      </span>
+    </div>
+
+    <div *ngIf="messages.length === 0" class="empty-state">
+      <span class="material-icons">inbox</span>
+      <p>No messages yet</p>
+      <p class="hint">Message a store owner to start a conversation</p>
+    </div>
+
+    <div *ngIf="messages.length > 0" class="messages-list">
+      <div *ngFor="let msg of messages" 
+           class="message-item" 
+           [class.unread]="!msg.isRead"
+           (click)="viewMessage(msg)">
+        <div class="message-icon">
+          <span class="material-icons">{{msg.isRead ? 'mail_outline' : 'mail'}}</span>
+        </div>
+        <div class="message-content">
+          <div class="message-header">
+            <strong>{{msg.store.name}}</strong>
+            <span class="message-date">{{msg.createdAt | date:'short'}}</span>
+          </div>
+          <div class="message-subject">{{msg.subject}}</div>
+          <div class="message-preview">{{msg.message | slice:0:100}}{{msg.message.length > 100 ? '...' : ''}}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Message Detail Modal -->
+  <div *ngIf="showMessageDetail && selectedMessage" class="modal-overlay" (click)="closeMessageDetail()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{selectedMessage.subject}}</h2>
+        <button class="close-btn" (click)="closeMessageDetail()">
+          <span class="material-icons">close</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="message-info">
+          <p><strong>From:</strong> {{selectedMessage.sender.firstName}} {{selectedMessage.sender.lastName}} ({{selectedMessage.sender.role}})</p>
+          <p><strong>Store:</strong> {{selectedMessage.store.name}}</p>
+          <p><strong>Date:</strong> {{selectedMessage.createdAt | date:'medium'}}</p>
+        </div>
+        <hr>
+        <div class="message-text">
+          {{selectedMessage.message}}
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-danger" (click)="deleteMessage(selectedMessage._id!)">
+          <span class="material-icons">delete</span>
+          Delete
+        </button>
+        <button class="btn btn-primary" (click)="replyToMessage(selectedMessage)">
+          <span class="material-icons">reply</span>
+          Reply
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Send Message Modal -->
+  <div *ngIf="showMessageForm" class="modal-overlay" (click)="closeMessageForm()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Send Message</h2>
+        <button class="close-btn" (click)="closeMessageForm()">
+          <span class="material-icons">close</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>To Store:</label>
+          <p><strong>{{messageForm.storeName || 'Select a store'}}</strong></p>
+        </div>
+        <div class="form-group">
+          <label>Subject *</label>
+          <input 
+            type="text" 
+            class="form-control"
+            [(ngModel)]="messageForm.subject"
+            placeholder="Enter subject"
+            maxlength="200">
+        </div>
+        <div class="form-group">
+          <label>Message *</label>
+          <textarea 
+            class="form-control"
+            [(ngModel)]="messageForm.message"
+            placeholder="Enter your message"
+            rows="6"
+            maxlength="2000"></textarea>
+          <small class="form-hint">{{messageForm.message.length}}/2000 characters</small>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="closeMessageForm()">Cancel</button>
+        <button class="btn btn-primary" (click)="sendMessage()">
+          <span class="material-icons">send</span>
+          Send Message
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Form Modal -->
+  <div *ngIf="showProfileForm" class="modal-overlay" (click)="closeProfileForm()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Edit Profile</h2>
+        <button class="close-btn" (click)="closeProfileForm()">
+          <span class="material-icons">close</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label>First Name *</label>
+            <input 
+              type="text" 
+              class="form-control"
+              [(ngModel)]="profileForm.firstName"
+              placeholder="First name">
+          </div>
+          <div class="form-group">
+            <label>Last Name *</label>
+            <input 
+              type="text" 
+              class="form-control"
+              [(ngModel)]="profileForm.lastName"
+              placeholder="Last name">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input 
+            type="tel" 
+            class="form-control"
+            [(ngModel)]="profileForm.phoneNumber"
+            placeholder="+63 XXX XXX XXXX">
+        </div>
+        <h4>Address</h4>
+        <div class="form-group">
+          <label>Street</label>
+          <input 
+            type="text" 
+            class="form-control"
+            [(ngModel)]="profileForm.address.street"
+            placeholder="Street address">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>City</label>
+            <input 
+              type="text" 
+              class="form-control"
+              [(ngModel)]="profileForm.address.city"
+              placeholder="City">
+          </div>
+          <div class="form-group">
+            <label>State</label>
+            <input 
+              type="text" 
+              class="form-control"
+              [(ngModel)]="profileForm.address.state"
+              placeholder="State">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Zip Code</label>
+            <input 
+              type="text" 
+              class="form-control"
+              [(ngModel)]="profileForm.address.zipCode"
+              placeholder="Zip code">
+          </div>
+          <div class="form-group">
+            <label>Country</label>
+            <input 
+              type="text" 
+              class="form-control"
+              [(ngModel)]="profileForm.address.country"
+              placeholder="Country">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="closeProfileForm()">Cancel</button>
+        <button class="btn btn-primary" (click)="saveProfile()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Detail Modal -->
+  <div *ngIf="showOrderDetail && selectedOrder" class="modal-overlay" (click)="closeOrderDetail()">
+    <div class="modal-content modal-large" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Order Details #{{ selectedOrder!._id.slice(-8) }}</h2>
+        <button class="close-btn" (click)="closeOrderDetail()">
+          <span class="material-icons">close</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="order-status-section">
+          <span class="badge" [ngClass]="getStatusBadgeClass(selectedOrder!.status)">
+            {{ selectedOrder!.status | titlecase }}
+          </span>
+          <p class="order-date">Ordered on {{ selectedOrder!.createdAt | date: 'medium' }}</p>
+        </div>
+
+        <div class="order-section">
+          <h3>Items</h3>
+          <div class="order-items">
+            <div *ngFor="let item of selectedOrder!.items" class="order-item">
+              <div class="item-details">
+                <strong>{{ item.product?.name || 'Product' }}</strong>
+                <p>Quantity: {{ item.quantity }}</p>
+              </div>
+              <div class="item-price">
+                ₱{{ (item.price * item.quantity).toFixed(2) }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="order-section">
+          <h3>Shipping Address</h3>
+          <p>{{ selectedOrder!.shippingAddress.street }}</p>
+          <p>{{ selectedOrder!.shippingAddress.city }}, {{ selectedOrder!.shippingAddress.state }} {{ selectedOrder!.shippingAddress.zipCode }}</p>
+          <p>{{ selectedOrder!.shippingAddress.country }}</p>
+        </div>
+
+        <div class="order-section">
+          <h3>Payment Method</h3>
+          <p>{{ selectedOrder!.paymentMethod }}</p>
+        </div>
+
+        <div class="order-section" *ngIf="selectedOrder!.notes">
+          <h3>Notes</h3>
+          <p>{{ selectedOrder!.notes }}</p>
+        </div>
+
+        <!-- Tracking History Section -->
+        <div class="order-section" *ngIf="selectedOrder!.trackingHistory && selectedOrder!.trackingHistory.length > 0">
+          <h3>
+            <span class="material-icons">local_shipping</span>
+            Delivery Tracking
+          </h3>
+          <div *ngIf="selectedOrder!.trackingNumber" class="tracking-number">
+            <strong>Tracking Number:</strong> {{ selectedOrder!.trackingNumber }}
+          </div>
+          <div *ngIf="selectedOrder!.deliveryStatus" class="delivery-status">
+            <strong>Delivery Status:</strong>
+            <span class="badge" [ngClass]="getDeliveryStatusBadgeClass(selectedOrder!.deliveryStatus)">
+              {{ getDeliveryStatusLabel(selectedOrder!.deliveryStatus) }}
+            </span>
+          </div>
+          <div *ngIf="selectedOrder!.estimatedDelivery" class="estimated-delivery">
+            <strong>Estimated Delivery:</strong> {{ selectedOrder!.estimatedDelivery | date: 'medium' }}
+          </div>
+          <div class="tracking-timeline">
+            <div *ngFor="let update of selectedOrder!.trackingHistory; let last = last" class="tracking-update">
+              <div class="tracking-dot" [class.active]="last"></div>
+              <div class="tracking-line" *ngIf="!last"></div>
+              <div class="tracking-content">
+                <div class="tracking-status">
+                  <span class="badge badge-sm" [ngClass]="getDeliveryStatusBadgeClass(update.status)">
+                    {{ getDeliveryStatusLabel(update.status) }}
+                  </span>
+                  <span class="tracking-time">{{ update.timestamp | date: 'short' }}</span>
+                </div>
+                <div *ngIf="update.location" class="tracking-location">
+                  <span class="material-icons">location_on</span>
+                  {{ update.location }}
+                </div>
+                <div *ngIf="update.notes" class="tracking-notes">{{ update.notes }}</div>
+              </div>
+            </div>
+          </div>
+          <div *ngIf="selectedOrder!.deliveryProof" class="delivery-proof">
+            <h4>Delivery Confirmation</h4>
+            <p><strong>Received By:</strong> {{ selectedOrder!.deliveryProof.receivedBy }}</p>
+            <p *ngIf="selectedOrder!.deliveryProof.signature"><strong>Signature:</strong> {{ selectedOrder!.deliveryProof.signature }}</p>
+            <p *ngIf="selectedOrder!.actualDelivery"><strong>Delivered On:</strong> {{ selectedOrder!.actualDelivery | date: 'medium' }}</p>
+          </div>
+        </div>
+
+        <div class="order-total-section">
+          <h3>Total: ₱{{ selectedOrder!.totalAmount.toFixed(2) }}</h3>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button 
+          *ngIf="selectedOrder!.status === 'pending'"
+          class="btn btn-danger" 
+          (click)="cancelOrder(selectedOrder!._id)">
+          Cancel Order
+        </button>
+        <button class="btn btn-secondary" (click)="closeOrderDetail()">Close</button>
+      </div>
+    </div>
+  </div>
+</div>

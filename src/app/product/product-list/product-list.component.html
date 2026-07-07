@@ -1,0 +1,181 @@
+<!-- Banner Section -->
+<div class="banner-section">
+    <div class="banner-container">
+        <div class="main-banner">
+            <div class="banner-placeholder">
+                <h2>0% BUY NOW, PAY LATER</h2>
+                <p>LAHAT! SA LAZSHOPPEE</p>
+            </div>
+        </div>
+        <div class="side-banners">
+            <div class="side-banner">
+                <p>ZERO PRICE INCREASE</p>
+            </div>
+            <div class="side-banner">
+                <p>UP TO ₱1,200 OFF</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Feature Icons -->
+<div class="features-section">
+    <div class="feature-item">
+        <div class="feature-icon">
+            <mat-icon>verified</mat-icon>
+        </div>
+        <div class="feature-text">Siguraduong Mura</div>
+    </div>
+    <div class="feature-item">
+        <div class="feature-icon">
+            <mat-icon>local_shipping</mat-icon>
+        </div>
+        <div class="feature-text">Fulfilled by Lazshoppee</div>
+    </div>
+    <div class="feature-item">
+        <div class="feature-icon">
+            <mat-icon>flash_on</mat-icon>
+        </div>
+        <div class="feature-text">Flash Deals</div>
+    </div>
+    <div class="feature-item">
+        <div class="feature-icon">
+            <mat-icon>local_offer</mat-icon>
+        </div>
+        <div class="feature-text">Free Shipping & Vouchers</div>
+    </div>
+    <div class="feature-item">
+        <div class="feature-icon">
+            <mat-icon>store</mat-icon>
+        </div>
+        <div class="feature-text">Millions of Fashion Deals</div>
+    </div>
+    <div class="feature-item">
+        <div class="feature-icon">
+            <mat-icon>card_giftcard</mat-icon>
+        </div>
+        <div class="feature-text">Lazshoppee Beauty</div>
+    </div>
+    <div class="feature-item">
+        <div class="feature-icon">
+            <mat-icon>verified_user</mat-icon>
+        </div>
+        <div class="feature-text">Lazshoppee Choice Daily ₱45</div>
+    </div>
+    <div class="feature-item">
+        <div class="feature-icon">
+            <mat-icon>loyalty</mat-icon>
+        </div>
+        <div class="feature-text">Lazshoppee Loyalty</div>
+    </div>
+    <div class="feature-item">
+        <div class="feature-icon">
+            <mat-icon>card_membership</mat-icon>
+        </div>
+        <div class="feature-text">Partner Promos</div>
+    </div>
+</div>
+
+<!-- Categories -->
+<div class="categories-section">
+    <h3 class="section-title">CATEGORIES</h3>
+    <div class="categories-grid">
+        <div class="category-item">
+            <div class="category-placeholder">👔</div>
+            <span class="category-name">Men's Apparel</span>
+        </div>
+        <div class="category-item">
+            <div class="category-placeholder">📱</div>
+            <span class="category-name">Mobiles & Gadgets</span>
+        </div>
+        <div class="category-item">
+            <div class="category-placeholder">🎧</div>
+            <span class="category-name">Mobiles Accessories</span>
+        </div>
+        <div class="category-item">
+            <div class="category-placeholder">📺</div>
+            <span class="category-name">Home Entertainment</span>
+        </div>
+        <div class="category-item">
+            <div class="category-placeholder">👶</div>
+            <span class="category-name">Babies & Kids</span>
+        </div>
+        <div class="category-item">
+            <div class="category-placeholder">🏠</div>
+            <span class="category-name">Home & Living</span>
+        </div>
+        <div class="category-item">
+            <div class="category-placeholder">🛒</div>
+            <span class="category-name">Groceries</span>
+        </div>
+        <div class="category-item">
+            <div class="category-placeholder">🎮</div>
+            <span class="category-name">Toys, Games & Collectibles</span>
+        </div>
+        <div class="category-item">
+            <div class="category-placeholder">👜</div>
+            <span class="category-name">Women's Bags</span>
+        </div>
+        <div class="category-item">
+            <div class="category-placeholder">👗</div>
+            <span class="category-name">Women Accessories</span>
+        </div>
+    </div>
+</div>
+
+<!-- Products Section -->
+<div class="container">
+    <h3 style="font-size: 20px; font-weight: 500; margin-bottom: 16px; color: #1b1c1c;">Just for you</h3>
+    
+    <!-- Loading State -->
+    <div *ngIf="loading$ | async" class="loading-container" style="text-align: center; padding: 40px;">
+        <mat-spinner style="margin: 0 auto;"></mat-spinner>
+        <p style="margin-top: 16px; color: #666;">Loading products...</p>
+    </div>
+    
+    <!-- Products Grid -->
+    <div class="product-grid" *ngIf="!(loading$ | async)">
+        <mat-card *ngFor="let product of (products$ | async)" class="product-card" appearance="outlined" (click)="viewProductDetail(product)">
+            <div class="product-image-wrapper">
+                <img mat-card-image 
+                     [src]="'/assets/images/' + product.imageURL" 
+                     [alt]="product.name"
+                     (error)="onImageError($event)">
+                <div class="product-badge" *ngIf="product.number === 1">
+                    <span class="badge-text">Best Seller</span>
+                </div>
+            </div>
+            <mat-card-content class="product-content">
+                <div class="product-name">{{product.name}}</div>
+                <div class="product-footer">
+                    <div class="product-price">₱{{product.price | number:'1.2-2'}}</div>
+                    <div class="product-meta">
+                        <span class="rating">
+                            <mat-icon class="star-icon">star</mat-icon>
+                            4.8
+                        </span>
+                        <span class="sold">1.2k sold</span>
+                    </div>
+                </div>
+                <button 
+                    mat-raised-button 
+                    color="primary" 
+                    class="add-to-cart-btn"
+                    (click)="addToCart(product); $event.stopPropagation()"
+                    [disabled]="isAddingToCart(product.number)">
+                    <mat-icon>shopping_cart</mat-icon>
+                    {{ isAddingToCart(product.number) ? 'Adding...' : 'Add to Cart' }}
+                </button>
+                <button 
+                    *ngIf="canMessageStore(product, (currentUserRole$ | async))"
+                    mat-stroked-button 
+                    color="accent" 
+                    class="message-store-btn"
+                    (click)="messageStore(product, $event)">
+                    <mat-icon>message</mat-icon>
+                    Message Store
+                </button>
+            </mat-card-content>
+        </mat-card>
+    </div>
+</div>

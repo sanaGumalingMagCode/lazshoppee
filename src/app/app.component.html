@@ -1,0 +1,87 @@
+<mat-toolbar class="shopee-header">
+    <!-- Top utility bar -->
+    <mat-toolbar-row class="top-bar">
+        <div>
+            <div class="utility-links">
+                <a href="#" class="utility-link">Seller Centre</a>
+                <a href="#" class="utility-link border-left">Start Selling</a>
+                <a href="#" class="utility-link border-left">Download</a>
+                <span class="utility-link border-left">
+                    <span>Follow us on</span>
+                    <mat-icon class="small-icon">facebook</mat-icon>
+                    <mat-icon class="small-icon">android</mat-icon>
+                </span>
+            </div>
+            <div class="utility-links">
+                <a href="#" class="utility-link">
+                    <mat-icon class="small-icon">notifications</mat-icon>
+                    <span>Notifications</span>
+                </a>
+                <a href="#" class="utility-link">
+                    <mat-icon class="small-icon">help_outline</mat-icon>
+                    <span>Help</span>
+                </a>
+                <a href="#" class="utility-link">
+                    <mat-icon class="small-icon">language</mat-icon>
+                    <span>English</span>
+                </a>
+                
+                <!-- Show user menu if logged in -->
+                <ng-container *ngIf="currentUser$ | async as user; else authLinks">
+                    <a [routerLink]="getDashboardLink(user.role)" class="utility-link-bold">
+                        <mat-icon class="small-icon">dashboard</mat-icon>
+                        <span>Dashboard</span>
+                    </a>
+                    <span class="separator">|</span>
+                    <a href="#" class="utility-link-bold" (click)="logout($event)">Logout</a>
+                </ng-container>
+                
+                <!-- Show auth links if not logged in -->
+                <ng-template #authLinks>
+                    <a routerLink="/auth/register" class="utility-link-bold">Sign Up</a>
+                    <span class="separator">|</span>
+                    <a routerLink="/auth/login" class="utility-link-bold">Login</a>
+                </ng-template>
+            </div>
+        </div>
+    </mat-toolbar-row>
+    
+    <!-- Main header with logo and search -->
+    <mat-toolbar-row class="main-header">
+        <div>
+            <div class="logo-section">
+                <a href="/products" style="text-decoration: none;">
+                    <h1 class="logo-text">
+                        <mat-icon class="logo-icon">shopping_bag</mat-icon>
+                        Lazshoppee
+                    </h1>
+                </a>
+            </div>
+            
+            <div class="search-section">
+                <div class="search-bar">
+                    <input type="text" placeholder="Sign up and get 100% off on your first order" class="search-input">
+                    <button mat-icon-button class="search-button">
+                        <mat-icon>search</mat-icon>
+                    </button>
+                </div>
+                <div class="search-tags">
+                    <a href="#" class="search-tag">Happy Pants Women</a>
+                    <a href="#" class="search-tag">Cellphone Whuch</a>
+                    <a href="#" class="search-tag">One Piece Cellphone</a>
+                    <a href="#" class="search-tag">Metal Organizer Rack</a>
+                    <a href="#" class="search-tag">Sleeping Clothes Women</a>
+                    <a href="#" class="search-tag">Couple Relo top</a>
+                </div>
+            </div>
+            
+            <div class="cart-section">
+                <a href="/cart" mat-icon-button class="cart-button">
+                    <mat-icon class="cart-icon">shopping_cart</mat-icon>
+                </a>
+            </div>
+        </div>
+    </mat-toolbar-row>
+</mat-toolbar>
+
+<router-outlet></router-outlet>

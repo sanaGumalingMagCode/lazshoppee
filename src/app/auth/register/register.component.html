@@ -1,0 +1,82 @@
+<div class="register-container">
+  <div class="register-card">
+    <div class="logo-section">
+      <h1>🛒 Lazshoppee</h1>
+      <p>Create your account</p>
+    </div>
+
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+      <div class="success-message" *ngIf="successMessage">
+        <mat-icon>check_circle</mat-icon>
+        {{ successMessage }}
+      </div>
+
+      <div class="error-message" *ngIf="errorMessage">
+        <mat-icon>error</mat-icon>
+        {{ errorMessage }}
+      </div>
+
+      <div class="name-row">
+        <mat-form-field appearance="outline" class="half-width">
+          <mat-label>First Name</mat-label>
+          <input matInput formControlName="firstName" placeholder="John">
+          <mat-error *ngIf="firstName?.hasError('required')">Required</mat-error>
+          <mat-error *ngIf="firstName?.hasError('minlength')">Too short</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="half-width">
+          <mat-label>Last Name</mat-label>
+          <input matInput formControlName="lastName" placeholder="Doe">
+          <mat-error *ngIf="lastName?.hasError('required')">Required</mat-error>
+          <mat-error *ngIf="lastName?.hasError('minlength')">Too short</mat-error>
+        </mat-form-field>
+      </div>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Email</mat-label>
+        <input matInput type="email" formControlName="email" placeholder="your@email.com">
+        <mat-icon matPrefix>email</mat-icon>
+        <mat-error *ngIf="email?.hasError('required')">Email is required</mat-error>
+        <mat-error *ngIf="email?.hasError('email')">Please enter a valid email</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Password</mat-label>
+        <input matInput type="password" formControlName="password" placeholder="Min 6 characters">
+        <mat-icon matPrefix>lock</mat-icon>
+        <mat-error *ngIf="password?.hasError('required')">Password is required</mat-error>
+        <mat-error *ngIf="password?.hasError('minlength')">Must be at least 6 characters</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Confirm Password</mat-label>
+        <input matInput type="password" formControlName="confirmPassword" placeholder="Re-enter password">
+        <mat-icon matPrefix>lock</mat-icon>
+        <mat-error *ngIf="confirmPassword?.hasError('required')">Please confirm password</mat-error>
+        <mat-error *ngIf="confirmPassword?.hasError('passwordMismatch')">Passwords do not match</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>I want to register as</mat-label>
+        <mat-select formControlName="role">
+          <mat-option value="customer">Customer</mat-option>
+          <mat-option value="storeOwner">Store Owner</mat-option>
+        </mat-select>
+        <mat-icon matPrefix>person</mat-icon>
+      </mat-form-field>
+
+      <button mat-raised-button color="primary" type="submit" class="register-btn" [disabled]="loading">
+        <span *ngIf="!loading">Create Account</span>
+        <span *ngIf="loading">Creating Account...</span>
+      </button>
+
+      <div class="login-link">
+        Already have an account? <a routerLink="/auth/login">Sign in here</a>
+      </div>
+
+      <div class="back-link">
+        <a routerLink="/">← Back to Home</a>
+      </div>
+    </form>
+  </div>
+</div>

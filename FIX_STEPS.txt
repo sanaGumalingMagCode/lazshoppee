@@ -1,0 +1,77 @@
+===============================================
+  FIX CHECKOUT LOGOUT - FOLLOW THESE STEPS
+===============================================
+
+STEP 1: CLEAR EVERYTHING
+-------------------------
+1. Stop ng serve (press Ctrl+C in terminal)
+2. Close ALL browser tabs with localhost:4200
+3. Run this command:
+   
+   clear-and-rebuild.bat
+
+   (This clears cache and rebuilds)
+
+STEP 2: START FRESH
+-------------------
+1. Start backend:
+   cd backend
+   node server.js
+
+2. In NEW terminal, start frontend:
+   ng serve
+
+3. Wait for "Compiled successfully"
+
+STEP 3: USE INCOGNITO MODE
+---------------------------
+1. Open browser in PRIVATE/INCOGNITO mode:
+   - Chrome: Ctrl+Shift+N
+   - Firefox: Ctrl+Shift+P
+   - Edge: Ctrl+Shift+N
+
+2. Go to: http://localhost:4200
+
+WHY? This ensures NO old cached files are used.
+
+STEP 4: TEST CHECKOUT
+----------------------
+1. Login: branber0@gmail.com / password123
+2. Add any product to cart
+3. Go to cart
+4. Click Checkout
+5. Fill shipping address (any dummy data)
+6. Click "Place Order"
+
+EXPECTED RESULT:
+✓ "Order placed successfully!" message
+✓ You see customer dashboard
+✓ YOU STAY LOGGED IN (name still in header)
+✓ Can see order in Orders tab
+
+STEP 5: IF STILL LOGS OUT
+--------------------------
+Open browser console (press F12) and check:
+
+1. Console tab - Look for errors
+2. Network tab - Look for red 401 requests
+3. Before checkout, type in console:
+   localStorage.getItem('token')
+   (Should show a long string)
+   
+4. After checkout, type again:
+   localStorage.getItem('token')
+   (Should STILL show the string)
+
+If token disappears, that's the problem!
+
+TELL ME:
+--------
+1. Did you use incognito mode? (Yes/No)
+2. Does token exist after checkout? (Yes/No)
+3. What do you see in console? (copy/paste)
+4. Which API call shows 401? (from Network tab)
+
+This will help me find the exact cause!
+
+===============================================
