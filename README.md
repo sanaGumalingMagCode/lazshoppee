@@ -1,302 +1,308 @@
-# Lazshoppee E-Commerce Platform
+# Lazshoppee E-Commerce Application
 
-A complete multi-role e-commerce platform built with Angular and Node.js, featuring role-based dashboards for admins, store owners, and customers.
+A full-stack e-commerce platform built with Angular 16 and Node.js, featuring role-based authentication, real-time cart management, order tracking, and courier delivery system.
 
-## 🚀 Features
+## Features
 
-### Three Role-Based Dashboards
+### 🛒 Customer Features
+- Browse products with detailed views
+- Add products to cart with real-time updates
+- Secure checkout with shipping address
+- Order tracking with delivery status updates
+- Message store owners
+- Profile management
 
-- **Admin Dashboard**: Manage stores, users, categories, and view system statistics
-- **Store Owner Dashboard**: Create and manage your store, add products, track sales
-- **Customer Dashboard**: Browse products, manage cart, place orders, track order history
+### 🏪 Store Owner Features
+- Create and manage stores
+- Add and manage products
+- View and process orders
+- Message customers
+- Dashboard with analytics
 
-### Core Functionality
+### 📦 Courier Features
+- View available delivery orders
+- Accept and manage deliveries
+- Update delivery status with location tracking
+- Upload delivery proof
+- Track delivery history
 
-- JWT-based authentication with secure password hashing
-- Product catalog with categories and search
-- Shopping cart and order management
-- Store approval workflow
-- Interactive store location mapping with Leaflet
-- Responsive Material Design UI
+### 👨‍💼 Admin Features
+- Manage users (customers, store owners, couriers)
+- Manage stores and categories
+- View all orders and transactions
+- System-wide analytics
 
-## 📋 Prerequisites
+## Tech Stack
+
+### Frontend
+- **Angular 16** - Modern web framework
+- **Angular Material** - UI component library
+- **NgRx 16** - State management (Redux pattern)
+- **RxJS** - Reactive programming
+- **TypeScript** - Type-safe JavaScript
+
+### Backend
+- **Node.js** - JavaScript runtime
+- **Express.js** - Web framework
+- **MongoDB** - NoSQL database
+- **Mongoose** - MongoDB ODM
+- **JWT** - Authentication
+- **bcryptjs** - Password hashing
+
+## Prerequisites
 
 - **Node.js** (v16 or higher)
-- **MongoDB** (v4.4 or higher)
+- **npm** (v8 or higher)
+- **MongoDB** (v5 or higher)
 - **Angular CLI** (v16)
-- **Git**
 
-## 🛠️ Installation
+## Installation
 
-### 1. Clone the Repository
-
+### 1. Clone Repository
 ```bash
-git clone https://github.com/sanaGumalingMagCode/lazshopee.git
-cd lazshopee
+git clone <your-repo-url>
+cd e-commerce
 ```
 
-### 2. Install Frontend Dependencies
+### 2. Install Dependencies
 
+**Frontend:**
 ```bash
 npm install
 ```
 
-### 3. Install Backend Dependencies
-
+**Backend:**
 ```bash
 cd backend
 npm install
-cd ..
 ```
 
-### 4. Setup MongoDB
+### 3. Configure Environment
 
-Make sure MongoDB is running on your machine:
+Create `backend/.env` file:
+```env
+PORT=3002
+MONGODB_URI=mongodb://127.0.0.1:27017/ecommerce
+JWT_SECRET=your-secret-key-change-this-in-production
+```
 
+### 4. Start MongoDB
 ```bash
-# Windows (if installed as service)
+# Windows
 net start MongoDB
 
-# Or start manually
-mongod --dbpath="C:\data\db"
+# Or if installed locally
+mongod
 ```
-
-The application will connect to `mongodb://127.0.0.1:27017/ecommerce`
 
 ### 5. Create Admin Account
-
 ```bash
 cd backend
-npm run create-admin
-cd ..
+node create-admin.js
 ```
 
-This creates an admin account with:
-- **Email**: admin@lazshoppee.com
-- **Password**: admin123
+## Running the Application
 
-## 🚀 Running the Application
-
-### Option 1: Using Batch Script (Windows)
-
+### Option 1: Quick Start (Recommended)
 ```bash
-start-lazshoppee.bat
+# Run from root directory
+restart-everything.bat
 ```
 
-This will start both frontend and backend servers automatically.
+This will:
+- Stop any running servers
+- Clear Angular cache
+- Start MongoDB
+- Start backend (port 3002)
+- Start frontend (port 4200)
 
 ### Option 2: Manual Start
 
-**Terminal 1 - Backend (Port 3002):**
+**Backend:**
 ```bash
 cd backend
-npm start
+node server.js
 ```
 
-**Terminal 2 - Frontend (Port 4200):**
+**Frontend (in new terminal):**
 ```bash
-npm start
+ng serve
 ```
 
-### Access the Application
+### Option 3: After System Restart
+```bash
+startup-after-restart.bat
+```
+
+## Access the Application
 
 - **Frontend**: http://localhost:4200
 - **Backend API**: http://localhost:3002
 
-## 👥 User Roles & Access
+## Default Accounts
 
 ### Admin
-- Email: admin@lazshoppee.com
-- Password: admin123
-- Dashboard: `/admin/dashboard`
-- **Capabilities**: 
-  - Approve/reject store applications
-  - Manage users and stores
-  - Create and manage categories
-  - View system statistics
-
-### Store Owner
-- Register at `/auth/register` (select "Store Owner" role)
-- Dashboard: `/store-owner/dashboard`
-- **Capabilities**:
-  - Create and manage your store
-  - Add/edit/delete products
-  - Set store location on interactive map
-  - View store statistics
+- Email: `admin@lazshoppee.com`
+- Password: `admin123`
 
 ### Customer
-- Register at `/auth/register` (select "Customer" role)
-- Dashboard: `/customer/dashboard`
-- **Capabilities**:
-  - Browse and search products
-  - Add products to cart
-  - Place and track orders
-  - Manage profile and addresses
-  - Cancel orders
+- Email: `branber0@gmail.com`
+- Password: `password123`
 
-## 📁 Project Structure
+### Store Owner
+- Email: `branber23@gmail.com`
+- Password: `password123`
+
+### Courier
+- Email: `courier@lazshoppee.com`
+- Password: `password123`
+
+## Project Structure
 
 ```
-lazshopee/
-├── backend/                   # Node.js/Express backend
-│   ├── models/               # MongoDB models (User, Store, Product, Order, etc.)
-│   ├── routes/               # API routes
-│   │   ├── auth.js          # Authentication routes
-│   │   ├── admin.js         # Admin routes
-│   │   ├── storeOwner.js    # Store owner routes
-│   │   ├── customer.js      # Customer routes
-│   │   ├── products.js      # Product routes
-│   │   └── cart.js          # Cart routes
-│   ├── server.js            # Express server setup
-│   └── create-admin.js      # Admin account creation script
-├── src/
+e-commerce/
+├── src/                          # Angular frontend source
 │   ├── app/
-│   │   ├── admin/           # Admin module
-│   │   ├── store-owner/     # Store owner module
-│   │   ├── customer/        # Customer module
-│   │   ├── auth/            # Authentication module
-│   │   ├── product/         # Product module
-│   │   └── cart/            # Shopping cart module
-│   └── assets/              # Images and static files
-├── proxy.conf.json          # Angular proxy configuration
-└── package.json
+│   │   ├── admin/               # Admin module
+│   │   ├── auth/                # Authentication
+│   │   ├── cart/                # Shopping cart
+│   │   ├── courier/             # Courier module
+│   │   ├── customer/            # Customer module
+│   │   ├── product/             # Products
+│   │   ├── store-owner/         # Store owner module
+│   │   └── store/               # NgRx store
+│   │       ├── actions/         # Redux actions
+│   │       ├── reducers/        # Redux reducers
+│   │       ├── effects/         # Redux side effects
+│   │       └── selectors/       # Redux selectors
+│   ├── assets/                  # Static assets
+│   └── environments/            # Environment configs
+├── backend/                     # Node.js backend
+│   ├── models/                  # Mongoose models
+│   ├── routes/                  # API routes
+│   ├── middleware/              # Auth middleware
+│   └── server.js                # Entry point
+├── proxy.conf.json              # Angular proxy config
+└── angular.json                 # Angular configuration
 ```
 
-## 🔧 Configuration
-
-### Backend Configuration
-
-The backend uses MongoDB with the following connection:
-- **Host**: 127.0.0.1
-- **Port**: 27017
-- **Database**: ecommerce
-
-### Environment Variables
-
-Create a `.env` file in the `backend/` directory (optional):
-
-```env
-PORT=3002
-MONGODB_URI=mongodb://127.0.0.1:27017/ecommerce
-JWT_SECRET=your-secret-key-here
-```
-
-## 🗺️ Store Location Mapping
-
-The Store Owner dashboard includes an interactive Leaflet map for setting store locations:
-
-- **Drag marker** to set exact location
-- **Click map** to move marker
-- **Scroll wheel** to zoom
-- **Drag map** to pan
-
-Map tiles are provided by OpenStreetMap.
-
-## 🛒 Product Images
-
-Product images should be placed in `src/assets/images/` with filenames like:
-- `Product_01.jpg`
-- `Product_02.jpg`
-- etc.
-
-When adding products, only enter the filename (e.g., "Product_01.jpg"), not the full path.
-
-## 📦 API Endpoints
+## API Endpoints
 
 ### Authentication
 - `POST /api/auth/register` - Register new user
-- `POST /api/auth/login` - User login
-
-### Admin
-- `GET /api/admin/stats` - Get system statistics
-- `GET /api/admin/stores` - Get all stores
-- `PUT /api/admin/stores/:id/status` - Update store status
-- `GET /api/admin/users` - Get all users
-- `DELETE /api/admin/users/:id` - Delete user
-
-### Store Owner
-- `GET /api/storeOwner/dashboard/stats` - Get dashboard stats
-- `POST /api/storeOwner/store` - Create store
-- `PUT /api/storeOwner/store` - Update store
-- `GET /api/storeOwner/products` - Get my products
-- `POST /api/storeOwner/products` - Create product
-- `PUT /api/storeOwner/products/:id` - Update product
-- `DELETE /api/storeOwner/products/:id` - Delete product
-
-### Customer
-- `GET /api/customer/dashboard/stats` - Get dashboard stats
-- `GET /api/customer/orders` - Get order history
-- `GET /api/customer/profile` - Get profile
-- `PUT /api/customer/profile` - Update profile
+- `POST /api/auth/login` - Login user
+- `GET /api/auth/me` - Get current user
 
 ### Products
 - `GET /api/products` - Get all products
-- `GET /api/products/:id` - Get product details
+- `GET /api/products/:id` - Get product by ID
+- `POST /api/products` - Create product (Store Owner)
+- `PUT /api/products/:id` - Update product (Store Owner)
+- `DELETE /api/products/:id` - Delete product (Store Owner)
 
 ### Cart
-- `GET /api/cart` - Get user's cart
+- `GET /api/cart` - Get user cart
 - `POST /api/cart` - Add item to cart
-- `PUT /api/cart/:itemId` - Update cart item
-- `DELETE /api/cart/:itemId` - Remove cart item
-- `POST /api/cart/checkout` - Place order
+- `DELETE /api/cart/:id` - Remove item from cart
+- `DELETE /api/cart` - Clear cart
 
-## 🔒 Security
+### Orders
+- `POST /api/checkout` - Checkout cart
+- `GET /api/customer/orders` - Get customer orders
+- `PUT /api/customer/orders/:id/cancel` - Cancel order
 
-- Passwords are hashed using bcryptjs
-- JWT tokens for authentication
-- Protected routes with guards
-- HTTP-only recommended for production cookies
+### Courier
+- `GET /api/courier/available-orders` - Get deliverable orders
+- `POST /api/courier/accept-order/:id` - Accept delivery
+- `PUT /api/courier/update-tracking/:id` - Update delivery status
 
-## 🐛 Troubleshooting
+## State Management (NgRx)
 
-### MongoDB Connection Issues
+The application uses NgRx for centralized state management:
+
+- **Products State**: Product catalog and details
+- **Cart State**: Shopping cart items and checkout
+- **Auth State**: User authentication and session
+
+### Using Redux DevTools
+Install the Redux DevTools browser extension to debug state changes:
+- [Chrome Extension](https://chrome.google.com/webstore/detail/redux-devtools)
+- [Firefox Extension](https://addons.mozilla.org/en-US/firefox/addon/reduxdevtools/)
+
+## Development
+
+### Build
 ```bash
-# Check if MongoDB is running
-mongo --eval "db.version()"
+# Development build
+ng build
 
-# Start MongoDB service
-net start MongoDB
+# Production build
+ng build --configuration production
 ```
+
+### Run Tests
+```bash
+# Frontend tests
+ng test
+
+# Backend tests (if configured)
+cd backend
+npm test
+```
+
+### Lint
+```bash
+ng lint
+```
+
+## Troubleshooting
+
+### Login Stuck on "Signing in..."
+- Clear browser cache: `Ctrl+Shift+Delete`
+- Use Incognito mode: `Ctrl+Shift+N`
+- Hard refresh: `Ctrl+Shift+R`
+
+### Checkout Logs Out User
+- Make sure you're using the latest build
+- Clear Angular cache: `rd /s /q .angular`
+- Rebuild: `ng build --configuration development`
+
+### Backend Connection Errors
+- Check MongoDB is running: `net start MongoDB`
+- Verify backend `.env` configuration
+- Check port 3002 is not in use
 
 ### Port Already in Use
 ```bash
-# Kill process on port 3002 (backend)
-netstat -ano | findstr :3002
-taskkill /PID <PID> /F
-
-# Kill process on port 4200 (frontend)
+# Windows - Kill process on port
 netstat -ano | findstr :4200
 taskkill /PID <PID> /F
 ```
 
-### Map Not Loading
-- Clear browser cache
-- Check browser console for errors
-- Ensure Leaflet CSS is loaded: `node_modules/leaflet/dist/leaflet.css`
-- Try restarting the development server
+## Browser Support
 
-### Authentication Issues
-- Clear browser local storage
-- Check JWT token expiration
-- Verify MongoDB connection
+- Chrome (recommended)
+- Firefox
+- Edge
+- Safari
 
-## 📝 License
+**Note**: Use Incognito mode for development to avoid cache issues.
+
+## Contributing
+
+1. Create a feature branch
+2. Make your changes
+3. Test thoroughly
+4. Create a pull request
+
+## License
 
 This project is for educational purposes.
 
-## 👨‍💻 Author
+## Contact
 
-**Sana Gumaling**
-- GitHub: [@sanaGumalingMagCode](https://github.com/sanaGumalingMagCode)
-
-## 🙏 Acknowledgments
-
-- Angular Material for UI components
-- Leaflet for mapping functionality
-- OpenStreetMap for map tiles
-- MongoDB for database
-- Express.js for backend framework
+For questions or support, please open an issue.
 
 ---
 
-**Happy Selling on Lazshoppee! 🛍️**
+**Built with ❤️ using Angular and Node.js**
